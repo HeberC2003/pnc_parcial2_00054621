@@ -1,4 +1,4 @@
-package org.example.parcial.exceptions;
+package org.example.parcial2.exceptions;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.example.parcial2.domain.dto.response.ApiErrorResponse;
@@ -15,25 +15,21 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // 1. Manejo del código 404 (Entidad no encontrada)
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleResourceNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI());
     }
 
-    // 2. Manejo del código 409 (Conflictos como nombre duplicado o eliminar proveedor con artículos)
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiErrorResponse> handleConflict(ConflictException ex, HttpServletRequest request) {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI());
     }
 
-    // 3. Manejo del código 422 (Regla de negocio no cumplida: ej. proveedor inactivo)
     @ExceptionHandler(UnprocessableEntityException.class)
     public ResponseEntity<ApiErrorResponse> handleUnprocessableEntity(UnprocessableEntityException ex, HttpServletRequest request) {
         return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), request.getRequestURI());
     }
 
-    // 4. Manejo del código 400 (Validación de campos @NotBlank, @NotNull, @Min)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationExceptions(MethodArgumentNotValidException ex, HttpServletRequest request) {
         List<String> errors = ex.getBindingResult()
@@ -44,7 +40,6 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, errors, request.getRequestURI());
     }
 
-    // Método auxiliar para construir la respuesta de error siempre con el mismo formato
     private ResponseEntity<ApiErrorResponse> buildResponse(HttpStatus status, Object message, String path) {
         ApiErrorResponse errorResponse = ApiErrorResponse.builder()
                 .status(status.value())
